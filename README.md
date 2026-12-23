@@ -38,7 +38,7 @@ There are 19 pages in all:
 | `/#listing-avion-square-industrial-chandler` | Avion Square |
 | `/#listing-foothills-center-office-sublease-phoenix` | Foothills Center |
 | `/#listing-lower-buckeye-road-land-buckeye` | Lower Buckeye Road land |
-| `/#listing-alma-school-office-mesa` | Bldg 6, 1830 S Alma School |
+| `/#listing-alma-school-office-mesa` | Suite 129, 1830 S Alma School |
 | `/#listing-alma-school-suite-128-office-mesa` | Suite 128, 1830 S Alma School |
 | `/#listing-superstition-point-office-mesa` | Superstition Point |
 | `/#property-types` | All eight property types (one section each: industrial, office, retail, flex, specialty, health care, land, multifamily) |
