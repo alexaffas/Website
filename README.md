@@ -21,7 +21,7 @@ see the site in your browser.
 
 Every page is inside `index.html`. The site switches pages with the part of the
 address after `#`, so the menu, links and back button all work from one file.
-There are 19 pages in all:
+There are 18 pages in all:
 
 | Address | Page |
 |---|---|
@@ -33,14 +33,13 @@ There are 19 pages in all:
 | `/#leasing` | Leasing |
 | `/#buy-sell` | Buy, Sell & Offload |
 | `/#partner-network` | Partner Network |
-| `/#listings` | All six current listings, with all nine closed deals below |
+| `/#listings` | All five current listings, with all nine closed deals below |
 | `/#listings-closed` | Jumps straight to the closed deals |
 | `/#listing-avion-square-industrial-chandler` | Avion Square |
 | `/#listing-foothills-center-office-sublease-phoenix` | Foothills Center |
 | `/#listing-lower-buckeye-road-land-buckeye` | Lower Buckeye Road land |
 | `/#listing-alma-school-office-mesa` | Bldg 6, 1830 S Alma School |
 | `/#listing-superstition-point-office-mesa` | Superstition Point |
-| `/#listing-freestanding-office-medical-building-mesa` | Freestanding office / medical building |
 | `/#property-types` | All eight property types (one section each: industrial, office, retail, flex, specialty, health care, land, multifamily) |
 | `/#service-areas` | East Valley service areas, ten cities |
 | `/#about` | About Alex |
