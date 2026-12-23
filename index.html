@@ -2070,7 +2070,7 @@ html.motion .sa-row.in:hover .sa-ph img{transform:scale(1.045);transition:transf
     <div class="panel ct-form">
       <div class="ct-top"><div class="eyebrow">Consultation</div><span class="ct-pill"><i aria-hidden="true"></i>No obligation</span></div>
       <h2 class="h-m">Request a <em>consultation</em></h2>
-      <form class="consult" id="consult" novalidate>
+      <form class="consult" id="consult" novalidate><input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" style="display:none">
         <div class="row2">
           <label for="f-name">Full name<input id="f-name" name="name" autocomplete="name" placeholder="Your name" required></label>
           <label for="f-phone">Phone<input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="(480) 000-0000"></label>
@@ -2088,7 +2088,7 @@ html.motion .sa-row.in:hover .sa-ph img{transform:scale(1.045);transition:transf
         <label for="f-msg">Message<textarea id="f-msg" name="message" placeholder="The property, the area, or the timeline you have in mind"></textarea></label>
         <div class="ct-send"><button class="btn fire" type="submit">Send to Alex</button>
         <p class="formnote">Alex usually replies personally. Prefer to talk now? Call or text the number on the right.</p></div>
-        <div class="sent" id="sentMsg" hidden>Your email app should open with your message to Alex. If it doesn't, email alex@affire.co or call 480-516-2046.</div>
+        <div class="sent" id="sentMsg" hidden></div>
       </form>
     </div>
     <aside class="ct-aside" aria-label="Contact details">
@@ -2527,7 +2527,7 @@ function renderListing(l){
     <div class="panel ct-form">
       <div class="ct-top"><span class="k" style="font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--flame-text)">Request info</span></div>
       <h2 class="h-m">${nm}</h2>
-      <form class="consult" id="ltForm" novalidate>
+      <form class="consult" id="ltForm" novalidate><input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" style="display:none">
         <div class="row2">
           <label for="lt-name">Full name<input id="lt-name" name="name" autocomplete="name" placeholder="Your name"></label>
           <label for="lt-phone">Phone<input id="lt-phone" name="phone" type="tel" autocomplete="tel" placeholder="(480) 000-0000"></label>
@@ -2535,7 +2535,7 @@ function renderListing(l){
         <label for="lt-email">Email<input id="lt-email" name="email" type="email" autocomplete="email" placeholder="you@business.com"></label>
         <label for="lt-msg">Message<textarea id="lt-msg" name="message">I'd like more information on ${lsA(lsName(l))}.</textarea></label>
         <div class="ct-send"><button class="btn fire nodash" type="submit">Send to Alex</button></div>
-        <div class="sent" id="ltSent" hidden>Your email app should open with your request to Alex. If it doesn't, email alex@affire.co or call 480-516-2046.</div>
+        <div class="sent" id="ltSent" hidden></div>
       </form>
     </div>
   </div></section>
@@ -2591,7 +2591,32 @@ document.addEventListener("click",e=>{
     return}
   if(e.target.closest("[data-ltask]")){const s=document.getElementById("ltAsk");if(!s)return;const sm=document.documentElement.classList.contains("motion");s.scrollIntoView({behavior:sm?"smooth":"auto",block:"start"});setTimeout(()=>{const f=document.getElementById("lt-name");if(f)f.focus({preventScroll:true})},sm?650:0)}
 });
-document.addEventListener("submit",e=>{if(e.target&&e.target.id==="ltForm"){e.preventDefault();const f=e.target,v=n=>(f.elements[n]&&f.elements[n].value||"").trim(),h=f.parentElement.querySelector("h2");const nm=h?h.textContent.trim():"a listing";const body=["Name: "+v("name"),"Phone: "+v("phone"),"Email: "+v("email"),"Listing: "+nm,"",v("message")].join("\n");location.href="mailto:alex@affire.co?subject="+encodeURIComponent("Listing request: "+nm)+"&body="+encodeURIComponent(body);$("#ltSent").hidden=false}});
+/* ===== FORM SETTINGS =====
+   W3F_KEY: AFFIRE's Web3Forms access key (web3forms.com). It is public by design. Leads are emailed to that account's address.
+   SHEET_URL: Google Apps Script web app URL (ends in /exec) that logs each lead as a sheet row. Empty = email only. */
+const W3F_KEY="f92be2e6-50f9-4cd6-90de-3792268b75d0";
+const SHEET_URL="";
+/* ===== end of form settings ===== */
+async function sendLead(f,out,subject,lead){
+  const say=t=>{out.textContent=t;out.hidden=false;out.setAttribute("role","status")};
+  const bot=f.elements.botcheck;if(bot&&bot.checked)return;
+  if(!lead.name){say("Please add your name.");f.elements.name.focus();return}
+  if(!lead.email&&!lead.phone){say("Please add an email or phone number so Alex can reach you.");f.elements.email.focus();return}
+  if(lead.email&&!/^\S+@\S+\.\S+$/.test(lead.email)){say("Please check your email address.");f.elements.email.focus();return}
+  const b=f.querySelector("button[type=submit]");if(b.disabled)return;
+  const label=b.textContent;b.disabled=true;b.textContent="Sending...";out.hidden=true;
+  const row=Object.assign({site:"AFFIRE",page:location.href},lead);
+  const mail=Object.assign({access_key:W3F_KEY,subject,from_name:"AFFIRE website"},row);if(!mail.email)delete mail.email;
+  try{
+    const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(mail)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.success)throw 0;
+    if(SHEET_URL)fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(row)}).catch(()=>{});
+    f.reset();say("Thank you. Your message is on its way to Alex, and he will be in touch soon.");
+  }catch(_){say("Sorry, that did not go through. Please try again, email alex@affire.co or call 480-516-2046.")}
+  b.disabled=false;b.textContent=label;
+}
+document.addEventListener("submit",e=>{if(e.target&&e.target.id==="ltForm"){e.preventDefault();const f=e.target,v=n=>(f.elements[n]&&f.elements[n].value||"").trim(),h=f.parentElement.querySelector("h2");const nm=h?h.textContent.trim():"a listing";sendLead(f,$("#ltSent"),"Listing request: "+nm,{form:"Listing request",name:v("name"),phone:v("phone"),email:v("email"),topic:nm,message:v("message")})}});
 
 const PAGES=[...document.querySelectorAll(".page")];
 const MOTION=!matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2704,7 +2729,7 @@ $("#menuClose").addEventListener("click",closeMenu);
 $("#sheetTog").addEventListener("click",()=>{const t=$("#sheetTog"),o=t.getAttribute("aria-expanded")!=="true";t.setAttribute("aria-expanded",String(o));t.setAttribute("aria-label",o?"Hide the services":"Show the services");$("#sheetSvcWrap").classList.toggle("open",o)});
 sheet.addEventListener("click",e=>{if(e.target.closest("a")&&e.target.closest("a").getAttribute("href").startsWith("#"))closeMenu()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
-$("#consult").addEventListener("submit",e=>{e.preventDefault();const f=e.target,v=n=>(f.elements[n]&&f.elements[n].value||"").trim();const body=["Name: "+v("name"),"Phone: "+v("phone"),"Email: "+v("email"),"Interested in: "+v("goal"),"",v("message")].join("\n");location.href="mailto:alex@affire.co?subject="+encodeURIComponent("Consultation request from "+(v("name")||"the website"))+"&body="+encodeURIComponent(body);$("#sentMsg").hidden=false});
+$("#consult").addEventListener("submit",e=>{e.preventDefault();const f=e.target,v=n=>(f.elements[n]&&f.elements[n].value||"").trim();sendLead(f,$("#sentMsg"),"Consultation request from "+(v("name")||"the website"),{form:"Consultation request",name:v("name"),phone:v("phone"),email:v("email"),topic:v("goal"),message:v("message")})});
 (function(){const b=document.getElementById("closer"),cv=b&&b.querySelector(".cl-gl");if(!cv||!window.matchMedia||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 const coarse=!matchMedia("(hover:hover) and (pointer:fine)").matches; /* v67: phones get the swirl too, lighter: lower resolution and about 30 frames a second */
 let gl=null;try{gl=cv.getContext("webgl",{alpha:false,antialias:false,premultipliedAlpha:false,powerPreference:"low-power"})}catch(e){}if(!gl)return;
