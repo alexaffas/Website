@@ -80,7 +80,7 @@ show on the home page.
 
 - **Forms:** the contact form and the listing request form send through Web3Forms,
   to the email on AFFIRE's own Web3Forms account. The key is `W3F_KEY` in `index.html`.
-  `SHEET_URL`, next to it, logs each lead to a Google Sheet; empty means email only.
+  `SHEET_URL`, next to it, logs each lead to the "Website inquiries" sheet in Alex's Google account.
 - **Waiting on Alex:** Avion Square's smallest suite (the site says 9,300 SF,
   his profile card says 9,905 SF) and Foothills Center's lot size.
 - **Google Business listing:** still shows the old Gilbert address

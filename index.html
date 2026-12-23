@@ -2595,7 +2595,7 @@ document.addEventListener("click",e=>{
    W3F_KEY: AFFIRE's Web3Forms access key (web3forms.com). It is public by design. Leads are emailed to that account's address.
    SHEET_URL: Google Apps Script web app URL (ends in /exec) that logs each lead as a sheet row. Empty = email only. */
 const W3F_KEY="f92be2e6-50f9-4cd6-90de-3792268b75d0";
-const SHEET_URL="";
+const SHEET_URL="https://script.google.com/macros/s/AKfycbzR6-iMWY9Agn7Iz0RIPgzvsfoDU4ev0CcyLJwP1x6usDIn-wamHBsi7koDrtOjOydH/exec";
 /* ===== end of form settings ===== */
 async function sendLead(f,out,subject,lead){
   const say=t=>{out.textContent=t;out.hidden=false;out.setAttribute("role","status")};
